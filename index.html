@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITLA Salud Digital - Registro de Consulta</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9; /* Fondo gris claro */
+            color: #2d3748;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Navbar Institucional - Azul Rey */
+        .navbar {
+            background-color: #3553E9; /* Azul rey exacto de la propuesta */
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar h2 {
+            font-size: 1.35rem;
+            font-weight: 600;
+        }
+
+        .navbar span {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Contenedor del Formulario Único */
+        .container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 15px;
+        }
+
+        .form-card {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 750px;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-card h1 {
+            font-size: 1.6rem;
+            color: #2d3748;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f4f6f9;
+            padding-bottom: 10px;
+        }
+
+        /* Bloques de información */
+        .section-block {
+            margin-bottom: 25px;
+        }
+
+        .section-block h3 {
+            font-size: 0.95rem;
+            color: #718096;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Grid para inputs */
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media (min-width: 600px) {
+            .grid-inputs {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .input-group input, .input-group select {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            color: #2d3748;
+            background-color: #f8fafc;
+        }
+
+        /* Inputs autocompletados (deshabilitados) */
+        .input-group input:disabled {
+            background-color: #edf2f7;
+            color: #4a5568;
+            cursor: not-allowed;
+        }
+
+        /* Campo de selección - Azul Cielo */
+        .select-medicamento {
+            border-color: #35ADE9 !important; /* Azul cielo de la propuesta */
+        }
+
+        /* Badge de Stock - Verde Menta */
+        .stock-badge {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 6px 12px;
+            background-color: rgba(53, 233, 203, 0.15);
+            color: #0d8a74;
+            border-left: 4px solid #35E9CB; /* Verde menta exacto */
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* Botón Principal - Azul Rey de ancho completo */
+        .btn-submit {
+            width: 100%;
+            background-color: #3553E9; /* Azul rey exacto */
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(53, 83, 233, 0.2);
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-submit:hover {
+            background-color: #2642cc;
+        }
+
+        /* Notificación de Éxito */
+        .alert-success {
+            display: none;
+            background-color: #e6fffa;
+            border: 1px solid #35E9CB;
+            color: #1a7f6c;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h2>ITLA Salud Digital</h2>
+        <span>Registro de consulta</span>
+    </div>
+
+    <div class="container">
+        <div class="form-card">
+            <h1>Formulario único de registro</h1>
+
+            <div id="alertSuccess" class="alert-success">
+                ✅ ¡Registro finalizado! Historial clínico guardado e inventario descontado con éxito.
+            </div>
+
+            <form id="consultaForm" onsubmit="finalizarRegistro(event)">
+                
+                <div class="section-block">
+                    <h3>Datos del alumno (autocompletado por matrícula)</h3>
+                    <div class="grid-inputs">
+                        <div class="input-group">
+                            <label for="matricula">Matrícula</label>
+                            <input type="text" id="matricula" placeholder="Ej. 20231045" required oninput="simularAutocompletado(this.value)">
+                        </div>
+                        <div class="input-group">
+                            <label for="nombre">Nombre</label>
+                            <input type="text" id="nombre" placeholder="—" disabled>
+                        </div>
+                        <div class="input-group">
+                            <label for="carrera">Carrera</label>
+                            <input type="text" id="carrera" placeholder="—" disabled>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-block">
+                    <h3>Motivo de la consulta</h3>
+                    <div class="input-group">
+                        <label for="motivo">Describa brevemente el motivo</label>
+                        <input type="text" id="motivo" placeholder="Ej. Dolor de cabeza y mareo leve" required>
+                    </div>
+                </div>
+
+                <div class="section-block">
+                    <h3>Valoración y medicamento suministrado (enfermera)</h3>
+                    <div class="grid-inputs" style="grid-template-columns: 1fr 1fr;">
+                        <div class="input-group">
+                            <label for="sintomas">Síntomas observados</label>
+                            <input type="text" id="sintomas" placeholder="Ej. Presión normal, sin fiebre" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="medicamento">Medicamento (Lista desplegable)</label>
+                            <select id="medicamento" class="select-medicamento" onchange="actualizarStockUI()">
+                                <option value="paracetamol">Paracetamol 500mg - 1 tableta</option>
+                                <option value="ibuprofeno">Ibuprofeno 400mg - 1 cápsula</option>
+                                <option value="loratadina">Loratadina 10mg - 1 tableta</option>
+                            </select>
+                            <div class="stock-badge" id="stockContainer">
+                                Stock disponible: <span id="stockLabel">84</span> unidades
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Finalizar registro</button>
+
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const inventarioBase = {
+            paracetamol: 84,
+            ibuprofeno: 42,
+            loratadina: 110
+        };
+
+        function simularAutocompletado(valor) {
+            const nombreInput = document.getElementById('nombre');
+            const carreraInput = document.getElementById('carrera');
+
+            if (valor === '20231045') {
+                nombreInput.value = "Ana Torres";
+                carreraInput.value = "Ing. Sistemas";
+            } else if (valor.trim().length >= 4) {
+                nombreInput.value = "Juan Pérez González";
+                carreraInput.value = "Ing. Tecnologías TI";
+            } else {
+                nombreInput.value = "";
+                carreraInput.value = "";
+            }
+        }
+
+        function actualizarStockUI() {
+            const medSeleccionado = document.getElementById('medicamento').value;
+            document.getElementById('stockLabel').textContent = inventarioBase[medSeleccionado];
+        }
+
+        function finalizarRegistro(event) {
+            event.preventDefault();
+            const medSeleccionado = document.getElementById('medicamento').value;
+            
+            if (inventarioBase[medSeleccionado] > 0) {
+                inventarioBase[medSeleccionado]--;
+                actualizarStockUI();
+                
+                const alerta = document.getElementById('alertSuccess');
+                alerta.style.display = 'block';
+                
+                document.getElementById('consultaForm').reset();
+                document.getElementById('nombre').value = "";
+                document.getElementById('carrera').value = "";
+                actualizarStockUI();
+
+                setTimeout(() => {
+                    alerta.style.display = 'none';
+                }, 5000);
+            } else {
+                alert("❌ No hay suficiente stock disponible.");
+            }
+        }
+    </script>
+</body>
+</html>
